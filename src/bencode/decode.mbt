@@ -141,14 +141,20 @@ fn Decoder::parse_int(self : Decoder) -> Int64 raise @common.BtError {
     false
   }
   let start = self.pos
-  let max_value : Int64 = 9223372036854775807L
+  // Parse the magnitude as UInt64 so that Int64::MIN
+  // (-9223372036854775808) is accepted alongside Int64::MAX.
+  let max_magnitude : UInt64 = if negative {
+    0x8000000000000000UL
+  } else {
+    0x7FFFFFFFFFFFFFFFUL
+  }
   let mut digits = 0
-  let mut value = 0L
+  let mut value = 0UL
   while true {
     match self.peek() {
       Some(b) if b >= 0x30 && b <= 0x39 => {
-        let d = (b - 0x30).to_int64()
-        if digits == 0 && d == 0L {
+        let d = (b - 0x30).to_uint64()
+        if digits == 0 && d == 0UL {
           self.pos += 1
           if negative || self.peek() != Some(0x65) {
             raise @common.BtError::Bencode(
@@ -158,10 +164,10 @@ fn Decoder::parse_int(self : Decoder) -> Int64 raise @common.BtError {
           self.pos += 1
           return 0L
         }
-        if value > (max_value - d) / 10L {
+        if value > (max_magnitude - d) / 10UL {
           raise @common.BtError::Bencode("integer out of range")
         }
-        value = value * 10L + d
+        value = value * 10UL + d
         digits += 1
         self.pos += 1
       }
@@ -170,7 +176,11 @@ fn Decoder::parse_int(self : Decoder) -> Int64 raise @common.BtError {
         if digits == 0 {
           raise @common.BtError::Bencode("empty integer")
         }
-        return if negative { -value } else { value }
+        return if negative {
+          (0UL - value).reinterpret_as_int64()
+        } else {
+          value.reinterpret_as_int64()
+        }
       }
       Some(_) =>
         raise @common.BtError::Bencode(
@@ -180,7 +190,7 @@ fn Decoder::parse_int(self : Decoder) -> Int64 raise @common.BtError {
         raise @common.BtError::Bencode("unexpected end of input in integer")
     }
   }
-  value
+  value.reinterpret_as_int64()
 }
 
 ///|

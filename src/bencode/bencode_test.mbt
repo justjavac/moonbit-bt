@@ -102,3 +102,25 @@ test "bencode rejects malformed input and enforces limits" {
     expect_bencode_error(() => ignore(@bencode.decode(deep, options=opts))),
   )
 }
+
+///|
+test "bencode accepts full Int64 range including min" {
+  match @bencode.decode(bencode_test_bytes("i-9223372036854775808e")) {
+    @bencode.Int(v) => assert_eq(v, -9223372036854775807L - 1L)
+    _ => abort("expected integer")
+  }
+  match @bencode.decode(bencode_test_bytes("i9223372036854775807e")) {
+    @bencode.Int(v) => assert_eq(v, 9223372036854775807L)
+    _ => abort("expected integer")
+  }
+  assert_true(
+    expect_bencode_error(() => {
+      ignore(@bencode.decode(bencode_test_bytes("i9223372036854775808e")))
+    }),
+  )
+  assert_true(
+    expect_bencode_error(() => {
+      ignore(@bencode.decode(bencode_test_bytes("i-9223372036854775809e")))
+    }),
+  )
+}
