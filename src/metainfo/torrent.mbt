@@ -915,6 +915,84 @@ pub fn Torrent::expected_v2_piece_hash(
 }
 
 ///|
+/// Returns the raw stored piece layer for a file's pieces root, if present.
+pub fn Torrent::get_piece_layer(self : Torrent, root : Bytes) -> Bytes? {
+  find_piece_layer(self.piece_layers, root)
+}
+
+///|
+/// Inserts or replaces a piece layer entry (used when layers are fetched from
+/// peers via BEP 52 hash requests).
+pub fn Torrent::set_piece_layer(
+  self : Torrent,
+  root : Bytes,
+  layer : Bytes,
+) -> Unit {
+  for i in 0..<self.piece_layers.length() {
+    if self.piece_layers[i].0.equal(root) {
+      self.piece_layers[i] = (root, layer)
+      return
+    }
+  }
+  self.piece_layers.push((root, layer))
+}
+
+///|
+/// Verifies a downloaded piece against the v2 Merkle hashes. Requires the
+/// piece layer for files larger than one piece; returns false if unavailable.
+pub fn Torrent::verify_v2_piece(
+  self : Torrent,
+  piece_index : Int32,
+  data : Bytes,
+) -> Bool {
+  match self.v2_piece_location(piece_index) {
+    None => false
+    Some((file_index, _)) => {
+      let file = self.files[file_index]
+      let root = match file.pieces_root {
+        Some(r) => r
+        None => return false
+      }
+      if file.length <= self.piece_length.to_int64() {
+        if piece_index != file.start_piece {
+          return false
+        }
+        match merkle_root_from_data(data) {
+          Some(computed) => computed.equal(root)
+          None => false
+        }
+      } else {
+        match self.expected_v2_piece_hash(piece_index) {
+          Some(expected) =>
+            match merkle_piece_hash(data, self.piece_length) {
+              Some(computed) => computed.equal(expected)
+              None => false
+            }
+          None => false
+        }
+      }
+    }
+  }
+}
+
+///|
+/// Verifies a piece against the active piece layer (v1 SHA-1 or v2 Merkle).
+pub fn Torrent::verify_piece(
+  self : Torrent,
+  piece_index : Int32,
+  data : Bytes,
+) -> Bool {
+  match self.piece_layer {
+    V1 =>
+      match self.expected_v1_piece_hash(piece_index) {
+        Some(expected) => @sha1.sum(data[:]).equal(expected)
+        None => false
+      }
+    V2 => self.verify_v2_piece(piece_index, data)
+  }
+}
+
+///|
 /// Expected per-piece SHA-1 hash for v1-layer torrents.
 pub fn Torrent::expected_v1_piece_hash(
   self : Torrent,

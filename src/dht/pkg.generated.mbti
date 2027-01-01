@@ -64,16 +64,16 @@ pub(all) struct DhtClient {
   timeout_ms : Int32
 }
 pub fn DhtClient::add_node(Self, Bytes, String) -> Bool
-pub async fn DhtClient::announce(Self, Bytes, UInt16) -> Int32
-pub async fn DhtClient::announce_peer(Self, String, Bytes, Bytes, UInt16, implied_port? : Bool) -> Bool
-pub async fn DhtClient::bootstrap(Self) -> Int32
-pub async fn DhtClient::find_node(Self, String, Bytes) -> Array[DhtNode]
-pub async fn DhtClient::get_peers(Self, Bytes) -> DhtLookupResult
-pub async fn DhtClient::get_peers_from(Self, String, Bytes) -> (Array[@common.PeerAddress], Array[DhtNode], Bytes?)
-pub async fn DhtClient::lookup(Self, Bytes, Bool) -> DhtLookupResult
+pub async fn DhtClient::announce(Self, Bytes, UInt16) -> Int32 noraise
+pub async fn DhtClient::announce_peer(Self, String, Bytes, Bytes, UInt16, implied_port? : Bool) -> Bool noraise
+pub async fn DhtClient::bootstrap(Self) -> Int32 noraise
+pub async fn DhtClient::find_node(Self, String, Bytes) -> Array[DhtNode] noraise
+pub async fn DhtClient::get_peers(Self, Bytes) -> DhtLookupResult noraise
+pub async fn DhtClient::get_peers_from(Self, String, Bytes) -> (Array[@common.PeerAddress], Array[DhtNode], Bytes?) noraise
+pub async fn DhtClient::lookup(Self, Bytes, Bool) -> DhtLookupResult noraise
 pub fn DhtClient::new(DhtConfig) -> Self
 pub fn DhtClient::node_addr(Self) -> String
-pub async fn DhtClient::ping(Self, String) -> Bool
+pub async fn DhtClient::ping(Self, String) -> Bool noraise
 
 pub(all) struct DhtConfig {
   bootstrap : Array[String]

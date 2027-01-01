@@ -11,6 +11,8 @@ pub const V2_BLOCK_SIZE : Int32 = 16384
 
 pub fn from_info_bytes(Bytes) -> Torrent raise @common.BtError
 
+pub fn merkle_piece_hash(Bytes, Int32) -> Bytes?
+
 pub fn merkle_root_from_data(Bytes, block_size? : Int32) -> Bytes?
 
 pub fn merkle_root_from_leaf_hashes(Array[Bytes]) -> Bytes?
@@ -83,14 +85,18 @@ pub(all) struct Torrent {
 pub fn Torrent::add_trackers(Self, Array[String]) -> Self
 pub fn Torrent::expected_v1_piece_hash(Self, Int32) -> Bytes?
 pub fn Torrent::expected_v2_piece_hash(Self, Int32) -> Bytes?
+pub fn Torrent::get_piece_layer(Self, Bytes) -> Bytes?
 pub fn Torrent::handshake_info_hash(Self) -> Bytes?
 pub fn Torrent::info_hash(Self) -> Bytes?
 pub fn Torrent::is_hybrid(Self) -> Bool
 pub fn Torrent::is_v2_only(Self) -> Bool
 pub fn Torrent::parse(Bytes) -> Self raise @common.BtError
 pub fn Torrent::piece_size(Self, Int32) -> Int64
+pub fn Torrent::set_piece_layer(Self, Bytes, Bytes) -> Unit
 pub fn Torrent::tracker_urls(Self) -> Array[String]
 pub fn Torrent::v2_piece_location(Self, Int32) -> (Int32, Int64)?
+pub fn Torrent::verify_piece(Self, Int32, Bytes) -> Bool
+pub fn Torrent::verify_v2_piece(Self, Int32, Bytes) -> Bool
 
 // Type aliases
 

@@ -142,6 +142,51 @@ pub fn merkle_root_from_piece_layer(
 }
 
 ///|
+/// Computes the hash of one piece at the BEP 52 piece layer: the 16 KiB block
+/// hashes of `piece_data` padded with zero leaf hashes up to `piece_length`,
+/// then combined to a single node. Requires `piece_length` to be a power of
+/// two multiple of 16 KiB.
+pub fn merkle_piece_hash(piece_data : Bytes, piece_length : Int32) -> Bytes? {
+  if piece_length < V2_BLOCK_SIZE || (piece_length & (piece_length - 1)) != 0 {
+    return None
+  }
+  if piece_length % V2_BLOCK_SIZE != 0 {
+    return None
+  }
+  if piece_data.length() == 0 {
+    return None
+  }
+  let leaves : Array[Bytes] = []
+  let mut offset = 0
+  while offset < piece_length {
+    if offset < piece_data.length() {
+      let end = if offset + V2_BLOCK_SIZE < piece_data.length() {
+        offset + V2_BLOCK_SIZE
+      } else {
+        piece_data.length()
+      }
+      leaves.push(@sha256.sum256(piece_data[offset:end]))
+      offset += V2_BLOCK_SIZE
+    } else {
+      leaves.push(zero_hash_32())
+      offset += V2_BLOCK_SIZE
+    }
+  }
+  // Combine all leaves to a single node without any further padding.
+  let mut level = leaves
+  while level.length() > 1 {
+    let next : Array[Bytes] = []
+    let mut i = 0
+    while i < level.length() {
+      next.push(hash_pair(level[i], level[i + 1]))
+      i += 2
+    }
+    level = next
+  }
+  Some(level[0])
+}
+
+///|
 /// Splits a concatenated piece-layer byte string into 32-byte SHA-256 hashes.
 pub fn split_piece_layer_hashes(data : Bytes) -> Array[Bytes]? {
   if data.length() % 32 != 0 {

@@ -1,0 +1,29 @@
+#cfg(any(target="native", target="wasm"))
+import {
+  "justjavac/bt/common",
+  "justjavac/bt/metainfo",
+  "justjavac/bt/tracker",
+  "justjavac/bt/dht",
+  "justjavac/bt/peer",
+  "moonbitlang/core/crypto/sha1",
+  "moonbitlang/core/crypto/sha256",
+  "moonbitlang/core/async/fs",
+}
+
+#cfg(target="native")
+import {
+  "justjavac/bt/bencode",
+  "moonbitlang/core/encoding/utf8",
+  "moonbitlang/core/async",
+  "moonbitlang/core/async/socket",
+} for "test"
+
+options(
+  targets: {
+    "storage.mbt": [ "native", "wasm" ],
+    "downloader.mbt": [ "native", "wasm" ],
+    "magnet_download.mbt": [ "native", "wasm" ],
+    "hash_fetch.mbt": [ "native", "wasm" ],
+    "download_network_test.mbt": [ "native" ],
+  },
+)

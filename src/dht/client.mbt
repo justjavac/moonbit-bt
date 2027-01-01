@@ -66,7 +66,7 @@ async fn exchange(
   packet : Bytes,
   transaction_id : Bytes,
   timeout_ms : Int32,
-) -> KrpcMessage? {
+) -> KrpcMessage? noraise {
   let (host, port) = parse_node_addr(addr) catch { _ => return None }
   let sock_addr = @socket.Addr::resolve(host[:], port~) catch {
     _ => return None
@@ -104,7 +104,7 @@ fn DhtClient::absorb_response(
 
 ///|
 /// Sends a ping query. Returns true on a valid response.
-pub async fn DhtClient::ping(self : DhtClient, addr : String) -> Bool {
+pub async fn DhtClient::ping(self : DhtClient, addr : String) -> Bool noraise {
   let tx = random_transaction_id()
   let packet = encode_ping_query(tx, self.id)
   match exchange(addr, packet, tx, self.timeout_ms) {
@@ -122,7 +122,7 @@ pub async fn DhtClient::find_node(
   self : DhtClient,
   addr : String,
   target : Bytes,
-) -> Array[DhtNode] {
+) -> Array[DhtNode] noraise {
   let tx = random_transaction_id()
   let packet = encode_find_node_query(tx, self.id, target)
   match exchange(addr, packet, tx, self.timeout_ms) {
@@ -141,7 +141,7 @@ pub async fn DhtClient::get_peers_from(
   self : DhtClient,
   addr : String,
   info_hash : Bytes,
-) -> (Array[@common.PeerAddress], Array[DhtNode], Bytes?) {
+) -> (Array[@common.PeerAddress], Array[DhtNode], Bytes?) noraise {
   let tx = random_transaction_id()
   let packet = encode_get_peers_query(tx, self.id, info_hash)
   match exchange(addr, packet, tx, self.timeout_ms) {
@@ -165,7 +165,7 @@ pub async fn DhtClient::announce_peer(
   info_hash : Bytes,
   port : UInt16,
   implied_port? : Bool,
-) -> Bool {
+) -> Bool noraise {
   let implied = match implied_port {
     Some(v) => v
     None => false
@@ -191,7 +191,7 @@ pub async fn DhtClient::announce_peer(
 ///|
 /// Queries bootstrap nodes and one round of closest nodes, populating the
 /// routing table.
-pub async fn DhtClient::bootstrap(self : DhtClient) -> Int32 {
+pub async fn DhtClient::bootstrap(self : DhtClient) -> Int32 noraise {
   for addr in self.bootstrap.copy() {
     let nodes = self.find_node(addr, self.id)
     ignore(nodes)
@@ -205,7 +205,11 @@ pub async fn DhtClient::bootstrap(self : DhtClient) -> Int32 {
 
 ///|
 /// Adds a node discovered by any means (e.g. from a torrent peer or cache).
-pub fn DhtClient::add_node(self : DhtClient, id : Bytes, addr : String) -> Bool {
+pub fn DhtClient::add_node(
+  self : DhtClient,
+  id : Bytes,
+  addr : String,
+) -> Bool noraise {
   self.table.insert(DhtNode::new(id, addr))
 }
 
@@ -236,7 +240,7 @@ pub async fn DhtClient::lookup(
   self : DhtClient,
   target : Bytes,
   want_peers : Bool,
-) -> DhtLookupResult {
+) -> DhtLookupResult noraise {
   let candidates : Array[DhtNode] = []
   for node in self.table.closest(target, 64) {
     candidates.push(node)
@@ -348,7 +352,7 @@ pub async fn DhtClient::lookup(
 pub async fn DhtClient::get_peers(
   self : DhtClient,
   info_hash : Bytes,
-) -> DhtLookupResult {
+) -> DhtLookupResult noraise {
   if info_hash.length() != NODE_ID_LENGTH {
     return { closest: [], peers: [], tokens: [], }
   }
@@ -362,7 +366,7 @@ pub async fn DhtClient::announce(
   self : DhtClient,
   info_hash : Bytes,
   port : UInt16,
-) -> Int32 {
+) -> Int32 noraise {
   let result = self.get_peers(info_hash)
   let mut count = 0
   for entry in result.tokens {

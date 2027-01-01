@@ -1,0 +1,72 @@
+// Generated file, DON'T EDIT IT
+package "justjavac/bt/download"
+
+import {
+  "justjavac/bt/common",
+  "justjavac/bt/metainfo",
+  "justjavac/bt/peer",
+  "moonbitlang/core/async/fs",
+  "moonbitlang/core/debug",
+}
+
+// Values
+pub async fn download(@metainfo.Torrent, Array[String], DownloadConfig) -> DownloadStats raise @common.BtError
+
+pub async fn download_magnet(String, DownloadConfig) -> DownloadStats raise @common.BtError
+
+pub async fn download_torrent(Bytes, DownloadConfig) -> DownloadStats raise @common.BtError
+
+pub async fn ensure_v2_piece_layers(@metainfo.Torrent, Array[String], Bytes, Int32) -> Bool noraise
+
+pub async fn fetch_piece_layer_from_session(@peer.PeerSession, Bytes, Int64, Int32, Int32) -> Bytes raise @common.BtError
+
+// Errors
+
+// Types and methods
+pub(all) struct DownloadConfig {
+  output_dir : String
+  port : UInt16
+  peer_id : Bytes?
+  timeout_ms : Int32
+  enable_dht : Bool
+  bootstrap : Array[String]
+  trackers : Array[String]
+  max_peer_rounds : Int32
+}
+pub fn DownloadConfig::new(String) -> Self
+
+#derive(Eq, @debug.Debug)
+pub(all) struct DownloadStats {
+  downloaded_bytes : Int64
+  pieces_total : Int32
+  pieces_done : Int32
+  peers_used : Int32
+  complete : Bool
+}
+
+pub(all) struct Downloader {
+  torrent : @metainfo.Torrent
+  config : DownloadConfig
+  peer_id : Bytes
+  storage : Storage
+  have : @peer.Bitfield
+  mut downloaded_bytes : Int64
+  mut peers_used : Int32
+}
+pub async fn Downloader::download_from_peers(Self, Array[String]) -> DownloadStats noraise
+pub async fn Downloader::gather_peers(Self) -> Array[String] noraise
+pub async fn Downloader::new(@metainfo.Torrent, DownloadConfig) -> Self raise @common.BtError
+
+pub(all) struct Storage {
+  output_dir : String
+  torrent : @metainfo.Torrent
+  files : Array[@fs.File?]
+}
+pub async fn Storage::close(Self) -> Unit noraise
+pub async fn Storage::open(String, @metainfo.Torrent) -> Self raise @common.BtError
+pub async fn Storage::read_piece(Self, Int32) -> Bytes raise @common.BtError
+pub async fn Storage::write_piece(Self, Int32, Bytes) -> Unit raise @common.BtError
+
+// Type aliases
+
+// Traits
