@@ -1,0 +1,62 @@
+// Generated file, DON'T EDIT IT
+package "justjavac/bt/bencode"
+
+import {
+  "justjavac/bt/common",
+  "moonbitlang/core/debug",
+}
+
+// Values
+pub fn decode(Bytes, options? : DecodeOptions) -> BValue raise @common.BtError
+
+pub fn decode_string(String, options? : DecodeOptions) -> BValue raise @common.BtError
+
+pub fn decode_with_top_level_raw(Bytes, options? : DecodeOptions) -> (BValue, Array[(Bytes, Bytes)]) raise @common.BtError
+
+pub fn dict_get(Array[(Bytes, BValue)], BytesView) -> BValue?
+
+pub fn dict_get_bytes(Array[(Bytes, BValue)], String) -> Bytes?
+
+pub fn dict_get_dict(Array[(Bytes, BValue)], String) -> Array[(Bytes, BValue)]?
+
+pub fn dict_get_int(Array[(Bytes, BValue)], String) -> Int64?
+
+pub fn dict_get_list(Array[(Bytes, BValue)], String) -> Array[BValue]?
+
+pub fn dict_get_str(Array[(Bytes, BValue)], String) -> BValue?
+
+pub fn dict_get_string(Array[(Bytes, BValue)], String) -> String?
+
+pub fn encode(BValue) -> Bytes
+
+pub fn entry(String, BValue) -> (Bytes, BValue)
+
+// Errors
+
+// Types and methods
+#derive(Eq, @debug.Debug)
+pub(all) enum BValue {
+  Int(Int64)
+  Bytes(Bytes)
+  List(Array[BValue])
+  Dict(Array[(Bytes, BValue)])
+}
+pub fn BValue::as_bytes(Self) -> Bytes?
+pub fn BValue::as_dict(Self) -> Array[(Bytes, Self)]?
+pub fn BValue::as_int(Self) -> Int64?
+pub fn BValue::as_list(Self) -> Array[Self]?
+pub fn BValue::as_string(Self) -> String?
+
+#derive(Eq, @debug.Debug)
+pub(all) struct DecodeOptions {
+  max_depth : Int32
+  max_string_length : Int32
+  max_items : Int32
+  strict : Bool
+}
+pub fn DecodeOptions::default() -> Self
+pub fn DecodeOptions::strict() -> Self
+
+// Type aliases
+
+// Traits

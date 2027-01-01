@@ -1,0 +1,51 @@
+// Generated file, DON'T EDIT IT
+package "justjavac/bt/common"
+
+import {
+  "moonbitlang/core/debug",
+}
+
+// Values
+pub fn bt_error(String) -> BtError
+
+pub fn parse_compact_peers_v4(Bytes) -> Array[PeerAddress]
+
+pub fn parse_compact_peers_v6(Bytes) -> Array[PeerAddress]
+
+pub fn parse_ipv4(String) -> Bytes?
+
+// Errors
+#derive(Eq, @debug.Debug)
+pub(all) suberror BtError {
+  Bencode(String)
+  InvalidTorrent(String)
+  InvalidMagnet(String)
+  InvalidUri(String)
+  Tracker(String)
+  Dht(String)
+  Peer(String)
+  Protocol(String)
+  Storage(String)
+  Network(String)
+  Timeout(String)
+  NotFound(String)
+  Cancelled(String)
+}
+pub fn BtError::message(Self) -> String
+
+// Types and methods
+#derive(Eq, @debug.Debug)
+pub(all) enum PeerAddress {
+  V4(Bytes, UInt16)
+  V6(Bytes, UInt16)
+}
+pub fn PeerAddress::ip_bytes(Self) -> Bytes
+pub fn PeerAddress::ip_string(Self) -> String
+pub fn PeerAddress::is_ipv6(Self) -> Bool
+pub fn PeerAddress::port(Self) -> UInt16
+pub fn PeerAddress::to_compact_v4(Self) -> Bytes?
+pub fn PeerAddress::to_string(Self) -> String
+
+// Type aliases
+
+// Traits
