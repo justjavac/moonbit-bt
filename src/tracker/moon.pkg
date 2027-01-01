@@ -1,0 +1,17 @@
+import {
+  "justjavac/bt/common",
+  "justjavac/bt/bencode",
+  "moonbitlang/core/encoding/utf8",
+}
+
+#cfg(any(target="native", target="wasm"))
+import {
+  "moonbitlang/core/async",
+  "moonbitlang/core/async/http",
+  "moonbitlang/core/async/socket",
+  "moonbitlang/core/random",
+}
+
+options(
+  targets: { "network.mbt": [ "native", "wasm" ] },
+)

@@ -1,0 +1,73 @@
+// Generated file, DON'T EDIT IT
+package "justjavac/bt/tracker"
+
+import {
+  "justjavac/bt/common",
+  "moonbitlang/core/debug",
+}
+
+// Values
+pub async fn announce(String, AnnounceRequest, timeout_ms? : Int32) -> AnnounceResponse raise @common.BtError
+
+pub async fn announce_all(Array[String], AnnounceRequest, timeout_ms? : Int32) -> AnnounceResponse raise @common.BtError
+
+pub async fn announce_http(String, AnnounceRequest, timeout_ms? : Int32) -> AnnounceResponse raise @common.BtError
+
+pub async fn announce_udp(String, AnnounceRequest, timeout_ms? : Int32) -> AnnounceResponse raise @common.BtError
+
+pub fn build_http_announce_url(String, AnnounceRequest) -> String raise @common.BtError
+
+pub fn build_udp_announce_request(Int64, AnnounceRequest, Int32) -> Bytes raise @common.BtError
+
+pub fn build_udp_connect_request(Int32) -> Bytes
+
+pub fn parse_http_response(Bytes) -> AnnounceResponse raise @common.BtError
+
+pub fn parse_udp_announce_response(Bytes, Int32) -> AnnounceResponse raise @common.BtError
+
+pub fn parse_udp_connect_response(Bytes, Int32) -> Int64 raise @common.BtError
+
+pub fn parse_udp_tracker_url(String) -> (String, UInt16) raise @common.BtError
+
+pub fn percent_encode_bytes(Bytes) -> String
+
+// Errors
+
+// Types and methods
+pub(all) enum AnnounceEvent {
+  Started
+  Stopped
+  Completed
+  None
+}
+pub fn AnnounceEvent::to_query_value(Self) -> String
+
+pub(all) struct AnnounceRequest {
+  info_hash : Bytes
+  peer_id : Bytes
+  port : UInt16
+  uploaded : Int64
+  downloaded : Int64
+  left : Int64
+  event : AnnounceEvent
+  compact : Bool
+  num_want : Int32
+  key : Int32?
+  ip : String?
+}
+pub fn AnnounceRequest::new(Bytes, Bytes, UInt16, Int64) -> Self
+
+#derive(Eq, @debug.Debug)
+pub(all) struct AnnounceResponse {
+  interval : Int32
+  min_interval : Int32?
+  tracker_id : String?
+  complete : Int32
+  incomplete : Int32
+  peers : Array[@common.PeerAddress]
+  warning_message : String?
+}
+
+// Type aliases
+
+// Traits
