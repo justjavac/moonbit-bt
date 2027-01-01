@@ -1,0 +1,17 @@
+import {
+  "justjavac/bt/common",
+  "justjavac/bt/bencode",
+  "moonbitlang/core/encoding/utf8",
+  "moonbitlang/core/random",
+  "moonbitlang/core/crypto/sha1",
+}
+
+#cfg(any(target="native", target="wasm"))
+import {
+  "moonbitlang/core/async",
+  "moonbitlang/core/async/socket",
+}
+
+options(
+  targets: { "client.mbt": [ "native", "wasm" ] },
+)

@@ -1,0 +1,158 @@
+// Generated file, DON'T EDIT IT
+package "justjavac/bt/dht"
+
+import {
+  "justjavac/bt/bencode",
+  "justjavac/bt/common",
+  "moonbitlang/core/async/socket",
+  "moonbitlang/core/debug",
+}
+
+// Values
+pub const BUCKET_SIZE : Int32 = 8
+
+pub const NODE_ID_LENGTH : Int32 = 20
+
+pub fn bucket_index(Bytes, Bytes) -> Int32
+
+pub fn encode_announce_peer_query(Bytes, Bytes, Bytes, UInt16, Bytes, Bool) -> Bytes
+
+pub fn encode_announce_peer_response(Bytes, Bytes) -> Bytes
+
+pub fn encode_compact_nodes(Array[DhtNode]) -> Bytes
+
+pub fn encode_error(Bytes, Int64, String) -> Bytes
+
+pub fn encode_find_node_query(Bytes, Bytes, Bytes) -> Bytes
+
+pub fn encode_find_node_response(Bytes, Bytes, Array[DhtNode]) -> Bytes
+
+pub fn encode_get_peers_query(Bytes, Bytes, Bytes) -> Bytes
+
+pub fn encode_get_peers_response_nodes(Bytes, Bytes, Bytes, Array[DhtNode]) -> Bytes
+
+pub fn encode_get_peers_response_peers(Bytes, Bytes, Bytes, Array[Bytes]) -> Bytes
+
+pub fn encode_ping_query(Bytes, Bytes) -> Bytes
+
+pub fn encode_ping_response(Bytes, Bytes) -> Bytes
+
+pub fn encode_query(Bytes, String, Array[(Bytes, @bencode.BValue)]) -> Bytes
+
+pub fn encode_response(Bytes, Array[(Bytes, @bencode.BValue)]) -> Bytes
+
+pub fn parse_compact_nodes(Bytes) -> Array[DhtNode]
+
+pub fn parse_node_addr(String) -> (String, UInt16) raise @common.BtError
+
+pub fn random_node_id() -> Bytes
+
+pub async fn serve_dht(UInt16, node_id? : Bytes) -> Unit raise @common.BtError
+
+pub fn sort_nodes_by_distance(Array[DhtNode], Bytes) -> Unit
+
+pub fn xor_less(Bytes, Bytes, Bytes) -> Bool
+
+// Errors
+
+// Types and methods
+pub(all) struct DhtClient {
+  id : Bytes
+  table : RoutingTable
+  bootstrap : Array[String]
+  port : UInt16
+  timeout_ms : Int32
+}
+pub fn DhtClient::add_node(Self, Bytes, String) -> Bool
+pub async fn DhtClient::announce(Self, Bytes, UInt16) -> Int32
+pub async fn DhtClient::announce_peer(Self, String, Bytes, Bytes, UInt16, implied_port? : Bool) -> Bool
+pub async fn DhtClient::bootstrap(Self) -> Int32
+pub async fn DhtClient::find_node(Self, String, Bytes) -> Array[DhtNode]
+pub async fn DhtClient::get_peers(Self, Bytes) -> DhtLookupResult
+pub async fn DhtClient::get_peers_from(Self, String, Bytes) -> (Array[@common.PeerAddress], Array[DhtNode], Bytes?)
+pub async fn DhtClient::lookup(Self, Bytes, Bool) -> DhtLookupResult
+pub fn DhtClient::new(DhtConfig) -> Self
+pub fn DhtClient::node_addr(Self) -> String
+pub async fn DhtClient::ping(Self, String) -> Bool
+
+pub(all) struct DhtConfig {
+  bootstrap : Array[String]
+  node_id : Bytes?
+  port : UInt16
+  timeout_ms : Int32
+}
+pub fn DhtConfig::new(Array[String], UInt16) -> Self
+
+pub(all) struct DhtLookupResult {
+  closest : Array[DhtNode]
+  peers : Array[@common.PeerAddress]
+  tokens : Array[(String, Bytes)]
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) struct DhtNode {
+  id : Bytes
+  addr : String
+  last_seen : Int64
+  failures : Int32
+}
+pub fn DhtNode::new(Bytes, String) -> Self
+
+pub(all) struct DhtServer {
+  state : DhtState
+  server : @socket.UdpServer
+  addr : String
+}
+pub async fn DhtServer::bind(UInt16, node_id? : Bytes) -> Self raise @common.BtError
+pub fn DhtServer::close(Self) -> Unit
+pub fn DhtServer::local_addr(Self) -> String
+pub async fn DhtServer::run(Self) -> Unit raise @common.BtError
+pub fn DhtServer::state(Self) -> DhtState
+
+pub(all) struct DhtState {
+  local_id : Bytes
+  table : RoutingTable
+  token_secret : Bytes
+  peers : Map[String, Array[@common.PeerAddress]]
+}
+pub fn DhtState::handle_message(Self, KrpcMessage, String, UInt16) -> Bytes?
+pub fn DhtState::handle_packet(Self, Bytes, String, UInt16) -> Bytes?
+pub fn DhtState::new(Bytes) -> Self
+pub fn DhtState::new_with_secret(Bytes, Bytes) -> Self
+pub fn DhtState::token_for_ip(Self, String) -> Bytes
+pub fn DhtState::verify_token(Self, String, Bytes) -> Bool
+
+#derive(Eq, @debug.Debug)
+pub(all) struct KrpcMessage {
+  transaction_id : Bytes?
+  kind : String
+  query_method : String?
+  args : @bencode.BValue?
+  response : @bencode.BValue?
+  error_code : Int64?
+  error_message : String?
+}
+pub fn KrpcMessage::id(Self) -> Bytes?
+pub fn KrpcMessage::implied_port(Self) -> Bool
+pub fn KrpcMessage::info_hash(Self) -> Bytes?
+pub fn KrpcMessage::nodes(Self) -> Array[DhtNode]
+pub fn KrpcMessage::parse(Bytes) -> Self raise @common.BtError
+pub fn KrpcMessage::port(Self) -> UInt16?
+pub fn KrpcMessage::target(Self) -> Bytes?
+pub fn KrpcMessage::token(Self) -> Bytes?
+pub fn KrpcMessage::values(Self) -> Array[@common.PeerAddress]
+
+pub(all) struct RoutingTable {
+  local_id : Bytes
+  buckets : Array[Array[DhtNode]]
+}
+pub fn RoutingTable::closest(Self, Bytes, Int32) -> Array[DhtNode]
+pub fn RoutingTable::insert(Self, DhtNode) -> Bool
+pub fn RoutingTable::mark_failure(Self, String) -> Unit
+pub fn RoutingTable::new(Bytes) -> Self
+pub fn RoutingTable::remove(Self, String) -> Unit
+pub fn RoutingTable::size(Self) -> Int32
+
+// Type aliases
+
+// Traits
