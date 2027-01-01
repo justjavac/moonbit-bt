@@ -9,6 +9,8 @@ import {
 // Values
 pub fn decode(Bytes, options? : DecodeOptions) -> BValue raise @common.BtError
 
+pub fn decode_prefix(Bytes, options? : DecodeOptions) -> (BValue, Int32) raise @common.BtError
+
 pub fn decode_string(String, options? : DecodeOptions) -> BValue raise @common.BtError
 
 pub fn decode_with_top_level_raw(Bytes, options? : DecodeOptions) -> (BValue, Array[(Bytes, Bytes)]) raise @common.BtError

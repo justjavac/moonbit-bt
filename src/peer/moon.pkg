@@ -1,0 +1,19 @@
+import {
+  "justjavac/bt/common",
+  "justjavac/bt/bencode",
+  "moonbitlang/core/encoding/utf8",
+  "moonbitlang/core/random",
+}
+
+#cfg(any(target="native", target="wasm"))
+import {
+  "moonbitlang/core/async",
+  "moonbitlang/core/async/socket",
+}
+
+options(
+  targets: {
+    "session.mbt": [ "native", "wasm" ],
+    "peer_network_test.mbt": [ "native" ],
+  },
+)

@@ -1,0 +1,127 @@
+// Generated file, DON'T EDIT IT
+package "justjavac/bt/peer"
+
+import {
+  "justjavac/bt/common",
+  "moonbitlang/core/async/socket",
+  "moonbitlang/core/debug",
+}
+
+// Values
+pub const BLOCK_SIZE : Int32 = 16384
+
+pub const HANDSHAKE_LENGTH : Int32 = 68
+
+pub const MAX_MESSAGE_LENGTH : Int32 = 8388608
+
+pub const METADATA_PIECE_SIZE : Int32 = 16384
+
+pub const PROTOCOL : String = "BitTorrent protocol"
+
+pub fn encode_extended_handshake(metadata_size? : Int32, port? : UInt16) -> Bytes
+
+pub fn encode_metadata_message(MetadataMessage) -> Bytes
+
+pub fn frame_length(Bytes) -> Int32?
+
+pub fn generate_peer_id() -> Bytes
+
+pub fn make_reserved(extended? : Bool, dht? : Bool, fast? : Bool, v2? : Bool) -> Bytes
+
+pub fn parse_extended_handshake(Bytes) -> ExtendedHandshake raise @common.BtError
+
+pub fn parse_metadata_message(Bytes) -> MetadataMessage raise @common.BtError
+
+pub fn parse_peer_addr(String) -> (String, UInt16) raise @common.BtError
+
+// Errors
+
+// Types and methods
+#derive(Eq, @debug.Debug)
+pub(all) struct Bitfield {
+  piece_count : Int32
+  bytes : Array[Byte]
+}
+pub fn Bitfield::count(Self) -> Int32
+pub fn Bitfield::from_bytes(Bytes, Int32) -> Self raise @common.BtError
+pub fn Bitfield::get(Self, Int32) -> Bool
+pub fn Bitfield::has_all(Self) -> Bool
+pub fn Bitfield::new(Int32) -> Self
+pub fn Bitfield::set(Self, Int32) -> Unit
+pub fn Bitfield::to_bytes(Self) -> Bytes
+
+pub(all) struct ExtendedHandshake {
+  m : Map[String, Byte]
+  metadata_size : Int32?
+  port : UInt16?
+  version : String?
+  reqq : Int32?
+}
+pub fn ExtendedHandshake::ut_metadata_id(Self) -> Byte?
+
+#derive(Eq, @debug.Debug)
+pub(all) struct Handshake {
+  info_hash : Bytes
+  peer_id : Bytes
+  reserved : Bytes
+}
+pub fn Handshake::decode(Bytes) -> Self raise @common.BtError
+pub fn Handshake::encode(Self) -> Bytes
+pub fn Handshake::new(Bytes, Bytes, extended? : Bool, dht? : Bool, fast? : Bool, v2? : Bool) -> Self
+pub fn Handshake::supports_dht(Self) -> Bool
+pub fn Handshake::supports_extension(Self) -> Bool
+pub fn Handshake::supports_fast(Self) -> Bool
+pub fn Handshake::supports_v2(Self) -> Bool
+
+#derive(Eq, @debug.Debug)
+pub(all) enum MetadataMessage {
+  Request(Int32)
+  Data(Int32, Int32, Bytes)
+  Reject(Int32)
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) enum PeerMessage {
+  KeepAlive
+  Choke
+  Unchoke
+  Interested
+  NotInterested
+  Have(Int32)
+  Bitfield(Bytes)
+  Request(Int32, Int32, Int32)
+  Piece(Int32, Int32, Bytes)
+  Cancel(Int32, Int32, Int32)
+  Port(UInt16)
+  Reject(Int32, Int32, Int32)
+  Extended(Byte, Bytes)
+  HashRequest(Bytes, Int32, Int32, Int32, Int32)
+  Hashes(Bytes, Int32, Int32, Int32, Int32, Bytes)
+  HashReject(Bytes, Int32, Int32, Int32, Int32)
+}
+pub fn PeerMessage::decode(Bytes) -> (Self, Int32) raise @common.BtError
+pub fn PeerMessage::encode(Self) -> Bytes raise @common.BtError
+
+pub(all) struct PeerSession {
+  tcp : @socket.Tcp
+  info_hash : Bytes
+  peer_id : Bytes
+  remote_peer_id : Bytes?
+  remote_reserved : Bytes
+  mut remote_extended : ExtendedHandshake?
+}
+pub fn PeerSession::close(Self) -> Unit
+pub async fn PeerSession::connect(String, Bytes, Bytes, timeout_ms? : Int32) -> Self raise @common.BtError
+pub async fn PeerSession::fetch_metadata(Self, timeout_ms? : Int32) -> Bytes raise @common.BtError
+pub async fn PeerSession::read_message(Self, timeout_ms? : Int32) -> PeerMessage raise @common.BtError
+pub fn PeerSession::remote_extended_handshake(Self) -> ExtendedHandshake?
+pub fn PeerSession::remote_peer_id(Self) -> Bytes?
+pub fn PeerSession::remote_supports_extension(Self) -> Bool
+pub fn PeerSession::remote_supports_v2(Self) -> Bool
+pub async fn PeerSession::send(Self, PeerMessage) -> Unit raise @common.BtError
+pub async fn PeerSession::send_extended_handshake(Self, metadata_size? : Int32, port? : UInt16) -> Unit raise @common.BtError
+pub async fn PeerSession::wait_extended_handshake(Self, timeout_ms? : Int32) -> ExtendedHandshake raise @common.BtError
+
+// Type aliases
+
+// Traits

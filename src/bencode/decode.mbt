@@ -309,6 +309,30 @@ pub fn decode_with_top_level_raw(
 }
 
 ///|
+/// Decodes one bencoded value from the start of `data` and returns the value
+/// together with the number of bytes consumed. Trailing bytes are allowed and
+/// left to the caller (useful for length-prefixed extension payloads).
+pub fn decode_prefix(
+  data : Bytes,
+  options? : DecodeOptions,
+) -> (BValue, Int32) raise @common.BtError {
+  let opts = match options {
+    Some(o) => o
+    None => DecodeOptions::default()
+  }
+  let dec : Decoder = {
+    data,
+    opts,
+    pos: 0,
+    items: 0,
+    capture_root: false,
+    root_raw: [],
+  }
+  let value = dec.parse_value(0)
+  (value, dec.pos)
+}
+
+///|
 /// Parses bencode from UTF-8 text (convenience for tests and simple callers).
 pub fn decode_string(
   text : String,

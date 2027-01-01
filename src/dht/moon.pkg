@@ -13,5 +13,8 @@ import {
 }
 
 options(
-  targets: { "client.mbt": [ "native", "wasm" ] },
+  targets: {
+    "client.mbt": [ "native", "wasm" ],
+    "dht_network_test.mbt": [ "native" ],
+  },
 )
