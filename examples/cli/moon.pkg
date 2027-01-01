@@ -1,0 +1,10 @@
+import {
+  "justjavac/bt/common",
+  "justjavac/bt/metainfo",
+  "justjavac/bt/download",
+  "justjavac/bt/dht",
+  "moonbitlang/core/env",
+  "moonbitlang/core/async/fs",
+}
+
+pkgtype(kind: "executable")
