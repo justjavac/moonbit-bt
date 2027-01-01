@@ -1,0 +1,121 @@
+name: CI
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+    branches:
+      - main
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  lint:
+    name: Lint and Type Check
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v5
+
+      - name: Configure git
+        run: git config --global core.autocrlf false
+
+      - name: Set up MoonBit
+        run: |
+          curl -fsSL https://cli.moonbitlang.com/install/unix.sh | bash
+          echo "$HOME/.moon/bin" >> "$GITHUB_PATH"
+
+      - name: Show toolchain versions
+        run: moon version --all
+
+      - name: Refresh registry and dependencies
+        run: moon update
+
+      - name: Format check
+        run: moon fmt --check
+
+      - name: Type check all targets
+        run: moon check --target all --deny-warn
+
+      - name: Test all targets
+        run: moon test --target all
+
+      - name: Build release for all targets
+        run: moon build --target all --release
+
+  test:
+    name: Test and Coverage (${{ matrix.name }})
+    runs-on: ${{ matrix.os }}
+    permissions:
+      contents: read
+      id-token: write
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: Linux
+            os: ubuntu-latest
+            codecov_flag: linux
+            coverage_file: coverage/linux-cobertura.xml
+          - name: macOS
+            os: macos-latest
+            codecov_flag: macos
+            coverage_file: coverage/macos-cobertura.xml
+          - name: Windows
+            os: windows-latest
+            codecov_flag: windows
+            coverage_file: coverage/windows-cobertura.xml
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v5
+
+      - name: Configure git
+        run: git config --global core.autocrlf false
+
+      - name: Set up MoonBit (Unix)
+        if: runner.os != 'Windows'
+        run: |
+          curl -fsSL https://cli.moonbitlang.com/install/unix.sh | bash
+          echo "$HOME/.moon/bin" >> "$GITHUB_PATH"
+
+      - name: Set up MoonBit (Windows)
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          Set-ExecutionPolicy RemoteSigned -Scope CurrentUser
+          irm https://cli.moonbitlang.com/install/powershell.ps1 | iex
+          "$env:USERPROFILE\.moon\bin" | Out-File -FilePath $env:GITHUB_PATH -Append -Encoding utf8
+
+      - name: Show toolchain versions
+        run: moon version --all
+
+      - name: Refresh registry and dependencies
+        run: moon update
+
+      - name: Run tests with coverage
+        run: |
+          moon coverage clean
+          moon test --target native --enable-coverage
+
+      - name: Coverage XML
+        run: moon coverage analyze -- -f cobertura -o "${{ matrix.coverage_file }}"
+
+      - name: Upload coverage
+        uses: codecov/codecov-action@v5
+        with:
+          disable_search: true
+          fail_ci_if_error: true
+          files: ${{ matrix.coverage_file }}
+          flags: ${{ matrix.codecov_flag }}
+          name: coverage-${{ matrix.codecov_flag }}
+          use_oidc: true
+          verbose: true
+
