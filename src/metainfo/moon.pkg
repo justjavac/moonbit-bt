@@ -1,0 +1,9 @@
+import {
+  "justjavac/bt/common",
+  "justjavac/bt/bencode",
+  "moonbitlang/core/encoding/base32",
+  "moonbitlang/core/encoding/percent",
+  "moonbitlang/core/encoding/utf8",
+  "moonbitlang/core/crypto/sha1",
+  "moonbitlang/core/crypto/sha256",
+}

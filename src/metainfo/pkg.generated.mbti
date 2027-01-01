@@ -1,0 +1,97 @@
+// Generated file, DON'T EDIT IT
+package "justjavac/bt/metainfo"
+
+import {
+  "justjavac/bt/common",
+  "moonbitlang/core/debug",
+}
+
+// Values
+pub const V2_BLOCK_SIZE : Int32 = 16384
+
+pub fn from_info_bytes(Bytes) -> Torrent raise @common.BtError
+
+pub fn merkle_root_from_data(Bytes, block_size? : Int32) -> Bytes?
+
+pub fn merkle_root_from_leaf_hashes(Array[Bytes]) -> Bytes?
+
+pub fn merkle_root_from_piece_layer(Array[Bytes], Int32) -> Bytes?
+
+pub fn split_piece_layer_hashes(Bytes) -> Array[Bytes]?
+
+pub fn validate_torrent_path(Array[String]) -> Array[String] raise @common.BtError
+
+pub fn zero_hash_32() -> Bytes
+
+pub fn zero_subtree_hash(Int32) -> Bytes
+
+// Errors
+
+// Types and methods
+#derive(Eq, @debug.Debug)
+pub(all) struct FileEntry {
+  path : Array[String]
+  length : Int64
+  offset_v1 : Int64
+  start_piece : Int32
+  pieces_root : Bytes?
+}
+pub fn FileEntry::path_string(Self) -> String
+
+#derive(Eq, @debug.Debug)
+pub(all) struct Magnet {
+  info_hash_v1 : Bytes?
+  info_hash_v2 : Bytes?
+  display_name : String?
+  trackers : Array[String]
+  web_seeds : Array[String]
+  exact_length : Int64?
+  peers : Array[String]
+  extra : Array[(String, String)]
+}
+pub fn Magnet::from_torrent(Torrent) -> Self
+pub fn Magnet::info_hash(Self) -> Bytes?
+pub fn Magnet::parse(String) -> Self raise @common.BtError
+pub fn Magnet::to_uri(Self) -> String
+
+#derive(Eq, @debug.Debug)
+pub(all) enum PieceLayer {
+  V1
+  V2
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) struct Torrent {
+  name : String
+  piece_length : Int32
+  raw_info : Bytes
+  info_hash_v1 : Bytes?
+  info_hash_v2 : Bytes?
+  meta_version : Int32
+  piece_layer : PieceLayer
+  trackers : Array[Array[String]]
+  web_seeds : Array[String]
+  files : Array[FileEntry]
+  total_length : Int64
+  piece_count : Int32
+  piece_hashes_v1 : Array[Bytes]
+  piece_layers : Array[(Bytes, Bytes)]
+  comment : String?
+  created_by : String?
+  creation_date : Int64?
+}
+pub fn Torrent::add_trackers(Self, Array[String]) -> Self
+pub fn Torrent::expected_v1_piece_hash(Self, Int32) -> Bytes?
+pub fn Torrent::expected_v2_piece_hash(Self, Int32) -> Bytes?
+pub fn Torrent::handshake_info_hash(Self) -> Bytes?
+pub fn Torrent::info_hash(Self) -> Bytes?
+pub fn Torrent::is_hybrid(Self) -> Bool
+pub fn Torrent::is_v2_only(Self) -> Bool
+pub fn Torrent::parse(Bytes) -> Self raise @common.BtError
+pub fn Torrent::piece_size(Self, Int32) -> Int64
+pub fn Torrent::tracker_urls(Self) -> Array[String]
+pub fn Torrent::v2_piece_location(Self, Int32) -> (Int32, Int64)?
+
+// Type aliases
+
+// Traits
